@@ -986,6 +986,7 @@ window.SEED = {
     if(/maximum allowed size|exceeded|too large|payload/i.test(m)) return "Arquivo maior que o limite do Supabase. Rode de novo o hbp_supabase.sql atualizado (ele aumenta o limite) ou use um arquivo menor.";
     if(/duplicate key|profiles_player_name_key/i.test(m)) return "Esse jogador já está ligado a outra conta.";
     if(/row-level security|permission denied/i.test(m)) return "Sem permissão para isso.";
+    if(/abort|timeout|timed out/i.test(m)) return "O servidor demorou demais para responder. O projeto do Supabase pode estar pausado ou expirado, ou a internet está lenta. Tente atualizar.";
     if(/Failed to fetch|NetworkError/i.test(m)) return "Sem conexão com o servidor. Confira a internet e a configuração do Supabase.";
     return m;
   }
@@ -1260,7 +1261,16 @@ window.SEED = {
     if(!SB_OK()){ state.booting = false; render(); return; }
     try {
       if(typeof supabase === "undefined") throw new Error("Não consegui carregar a biblioteca do Supabase (cdn.jsdelivr.net bloqueado ou sem internet?)");
-      sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      // Limite de tempo nas chamadas: sem isso, se o servidor não responder, o site fica travado em "Carregando…".
+      const fetchWithTimeout = (url, opts) => {
+        opts = opts || {};
+        const ms = (opts.method && opts.method !== "GET") ? 60000 : 20000;
+        const ctrl = new AbortController();
+        if(opts.signal){ if(opts.signal.aborted) ctrl.abort(); else opts.signal.addEventListener("abort", () => ctrl.abort()); }
+        const t = setTimeout(() => ctrl.abort(), ms);
+        return fetch(url, Object.assign({}, opts, { signal: ctrl.signal })).finally(() => clearTimeout(t));
+      };
+      sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: fetchWithTimeout } });
       const r = await sb.auth.getSession();
       state.session = r.data ? r.data.session : null;
       sb.auth.onAuthStateChange((ev, s) => { state.session = s; if(ev === "SIGNED_OUT"){ resetData(); render(); } });
