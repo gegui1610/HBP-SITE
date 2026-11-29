@@ -225,6 +225,12 @@
     .bgfx .ball::after { border-color:#e6e9ec; }
   }
   @media (max-width:640px) { .bgfx i { filter:blur(48px); } }
+  /* Efeitos grandes e desfocados podem engasgar em celulares; o gradiente do body permanece como fundo. */
+  @media (max-width:768px), (pointer:coarse) {
+    .bgfx { display:none; }
+    .hero-title, .hero-card, .player.winner { animation:none !important; }
+    .hero-card { transform:none !important; transition:none !important; }
+  }
   @keyframes drift1 { from { transform:translate3d(0,0,0) scale(1); } to { transform:translate3d(10vmax,7vmax,0) scale(1.18); } }
   @keyframes drift2 { from { transform:translate3d(0,0,0) scale(1.1); } to { transform:translate3d(-9vmax,9vmax,0) scale(.92); } }
   @keyframes drift3 { from { transform:translate3d(0,0,0) scale(1); } to { transform:translate3d(14vmax,-6vmax,0) scale(1.2); } }
@@ -770,7 +776,7 @@ window.SEED = {
       html += `</div><label>Resultado das batalhas</label><div class="battleform">`;
       PAIRS.forEach((pair,i) => {
         html += `<div class="bf-row"><span>${pair[0]}</span><span class="muted">x</span><span>${pair[1]}</span>
-          <select id="bt-${i}"><option value="${pair[0]}">Vencedor: ${pair[0]}</option><option value="${pair[1]}">Vencedor: ${pair[1]}</option></select></div>`;
+          <select id="bt-${i}"><option value="" selected>Ainda não definido</option><option value="${pair[0]}">Vencedor: ${pair[0]}</option><option value="${pair[1]}">Vencedor: ${pair[1]}</option></select></div>`;
       });
       html += `</div><p id="wk-msg" style="display:none;color:#e5484d;margin:8px 0 0;font-weight:600"></p><button class="primary" onclick="HBP.addWeek(${n})">Adicionar semana</button></div>`;
     }
