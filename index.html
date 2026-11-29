@@ -770,7 +770,7 @@ window.SEED = {
         html += `<div class="bf-row"><span>${pair[0]}</span><span class="muted">x</span><span>${pair[1]}</span>
           <select id="bt-${i}"><option value="${pair[0]}">Vencedor: ${pair[0]}</option><option value="${pair[1]}">Vencedor: ${pair[1]}</option></select></div>`;
       });
-      html += `</div><button class="primary" onclick="HBP.addWeek(${n})">Adicionar semana</button></div>`;
+      html += `</div><p id="wk-msg" style="display:none;color:#e5484d;margin:8px 0 0;font-weight:600"></p><button class="primary" onclick="HBP.addWeek(${n})">Adicionar semana</button></div>`;
     }
     html += `</div>`;
 
@@ -1567,7 +1567,15 @@ window.SEED = {
       const s = season(n);
       const types = {};
       D.players.forEach(p => { types[p] = (document.getElementById(`wk-${p}`).value || "").trim(); });
-      if(Object.values(types).some(v => !v)){ HBP.notify("Preencha o tipo de todos os jogadores."); return; }
+      const missing = D.players.filter(p => !types[p]);
+      if(missing.length){
+        D.players.forEach(p => { const el = document.getElementById(`wk-${p}`); if(el) el.style.outline = types[p] ? "" : "2px solid #e5484d"; });
+        const msg = document.getElementById("wk-msg");
+        if(msg){ msg.textContent = "Falta preencher o tipo de: " + missing.join(", ") + "."; msg.style.display = "block"; msg.scrollIntoView({ block: "center", behavior: "smooth" }); }
+        const first = document.getElementById(`wk-${missing[0]}`); if(first) first.focus();
+        SFX.play("error");
+        return;
+      }
       const battles = PAIRS.map((pair,i) => ({ a: pair[0], b: pair[1], winner: document.getElementById(`bt-${i}`).value }));
       s.liga.weeks.push({ number: s.liga.weeks.length + 1, types, battles });
       persist();
