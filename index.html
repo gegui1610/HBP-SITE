@@ -333,10 +333,129 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
   }
+
+  /* ===== Refinamento de design: legibilidade, navegação e responsividade ===== */
+  :root { --railw:92px; --tabh:64px; --focus:#ffd166; --red-grad:linear-gradient(135deg,#dc3b2e,#a81f18); }
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+  body { font-size:1rem; line-height:1.5; }
+  .skip { position:absolute; left:12px; top:-72px; z-index:100; background:#fff; color:#111; padding:10px 18px; border-radius:999px; font-weight:700; text-decoration:none; }
+  .skip:focus { top:12px; }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline:none; }
+  main:focus { outline:none; }
+
+  /* cabeçalho único e compacto */
+  header { padding:10px 16px; background:color-mix(in srgb, var(--bg) 94%, transparent); border-bottom:1px solid var(--line); }
+  .topbar { flex-wrap:wrap; gap:8px 12px; max-width:920px; justify-content:space-between; }
+  .navpill { flex:0 0 auto; background:none; box-shadow:none; padding:0; border-radius:0; justify-content:flex-start; overflow:visible; min-width:0; }
+  .navpill .logo { height:38px; flex-basis:auto; margin:0; object-fit:contain; }
+  .userpill { flex:0 1 auto; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:6px 10px; }
+  .seasonbtn { min-height:40px; font-size:.88rem; }
+  .seasonmenu { left:auto; right:0; transform:none; max-width:calc(100vw - 32px); animation:drop2 .2s ease; }
+  @keyframes drop2 { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+  .avatarbtn { width:40px; height:40px; }
+  button.ghost, button.primary, .seasonopt, .authbtn { min-height:44px; }
+  button.ghost { font-size:.88rem; }
+
+  /* menu com ícone + nome */
+  .rail { flex-direction:column; align-items:stretch; gap:6px; }
+  .railbtn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; height:auto; min-height:58px; padding:8px 4px; border-radius:16px; text-decoration:none; }
+  .railbtn::after { display:none; }
+  .raillabel { font-size:.72rem; font-weight:600; line-height:1.1; text-align:center; letter-spacing:.01em; }
+  .railbtn:hover, .railbtn:focus-visible { transform:none; }
+  .railbtn.active { box-shadow:none; }
+  .rail.enter { animation:none; }
+  @media (min-width:769px) {
+    body.hasrail { padding-left:var(--railw); }
+    body.hasrail header { margin-left:calc(var(--railw) * -1); padding-left:calc(var(--railw) + 16px); }
+    .rail { left:0; top:0; bottom:0; transform:none; width:var(--railw); max-height:none; border-radius:0; padding:20px 8px; justify-content:flex-start; border-right:1px solid var(--line); overflow-y:auto; }
+  }
+  @media (max-width:768px) {
+    body.hasrail { padding-left:0; padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 16px); }
+    .rail { left:0; right:0; top:auto; bottom:0; transform:none; width:100%; max-height:none; flex-direction:row; justify-content:space-around; gap:2px; padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px)); border-radius:20px 20px 0 0; border-top:1px solid var(--line); }
+    .railbtn { flex:1 1 0; min-width:0; min-height:54px; padding:6px 2px; }
+    .railbtn svg { width:22px; height:22px; }
+    .raillabel { font-size:.68rem; }
+    header { position:static; padding:10px 12px; }
+    .navpill .logo { height:32px; }
+    .topbar { flex-wrap:wrap; gap:8px; }
+    .userpill { padding:4px 6px; gap:6px; flex-wrap:wrap; }
+    .seasonbtn { white-space:nowrap; }
+    .seasonbtn { padding:8px 12px; font-size:.84rem; }
+    .userpill button.ghost { padding:8px 12px; }
+    .avatarbtn { width:38px; height:38px; }
+  }
+
+  @media not (prefers-color-scheme: dark) {
+    .navpill { background:var(--surface); background-image:var(--panel-grad); box-shadow:var(--shadow); border-radius:999px; padding:5px 14px; }
+  }
+  /* conteúdo */
+  main { max-width:920px; padding:16px; }
+  .notice { max-width:920px; border-radius:20px; }
+  .footpill { max-width:920px; letter-spacing:.14em; font-size:.7rem; padding:14px; line-height:1.4; }
+  .card { padding:clamp(16px,4vw,24px); margin-bottom:20px; border-radius:24px 24px 24px 10px; }
+  .card h2 { font-size:.78rem; }
+  .hero { padding:clamp(18px,4vw,28px); }
+  .muted { font-size:.9rem; }
+  table { font-variant-numeric:tabular-nums; }
+  th, td { padding:11px 8px; }
+  .weekrow { padding:14px 0; }
+  .weekgrid { grid-template-columns:1fr 1fr; gap:8px 18px; }
+  .weekcell { gap:10px; min-width:0; font-size:.9rem; justify-content:flex-start; }
+  .weekcell > .muted { min-width:66px; }
+  .tcell { display:inline-flex; align-items:center; gap:7px; min-width:0; }
+  .tname { font-size:.84rem; font-weight:600; }
+  .type-badge.type-img { width:28px; height:28px; }
+  .battlelist { grid-template-columns:repeat(3,1fr); gap:8px; }
+  @media (max-width:600px) { .battlelist { grid-template-columns:repeat(2,1fr); } }
+  .battlecell { min-width:0; white-space:nowrap; font-size:.85rem; padding:8px 10px; }
+  @media (max-width:480px) { .weekgrid { grid-template-columns:1fr; } }
+
+  /* contraste (mínimo 4,5:1) */
+  .teambox, .match, .battlecell, .hero-card { --muted:#565c64; }
+  .bwin { color:#a81f18; text-decoration:underline dotted; text-underline-offset:3px; }
+  .blose { color:#565c64; }
+  .player.winner { color:#a81f18; }
+  .teambox .teamlabel { color:#a81f18; }
+  .monbox .sec { color:#ff8f86; }
+
+  /* menos efeitos que distraem */
+  .hero-card { animation:none; transform:none !important; transition:none; }
+  .hero-title { animation:none; background-size:100% 100%; }
+  .card:hover { transform:none; box-shadow:var(--shadow); }
+  .card::after { display:none; }
+  .battlecell:hover, .teambox:hover { transform:none; box-shadow:none; }
+  .mon:hover img { transform:none; }
+
+  .weekform > * { min-width:0; width:100%; }
+  .battleform .bf-row { flex-wrap:wrap; }
+  .battleform .bf-row select { margin-left:auto; max-width:100%; }
+  @media (max-width:768px) {
+    .userpill:has(.adminswitch) { flex:1 1 100%; flex-wrap:nowrap; justify-content:space-between; }
+    .userpill:has(.adminswitch) .seasonbtn { padding:8px 10px; font-size:.8rem; }
+    .userpill:has(.adminswitch) button.ghost { padding:8px 10px; }
+    .userpill:has(.adminswitch) .adm-long { display:none; }
+  }
+  @media (max-width:768px) { .railbtn { width:auto; overflow:hidden; } .raillabel { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } }
+  @media (max-width:360px) {
+    .rail { padding-left:2px; padding-right:2px; gap:0; }
+    .raillabel { font-size:.62rem; }
+    .userpill:has(.adminswitch) { flex-wrap:wrap; justify-content:center; }
+  }
+  @media (max-width:480px) {
+    .battleform .bf-row { display:grid; grid-template-columns:auto auto auto 1fr; gap:6px 8px; align-items:center; margin-bottom:6px; }
+    .battleform .bf-row select { grid-column:1 / -1; width:100%; margin-left:0; }
+  }
+  /* toque e formulários */
+  @media (max-width:768px) { input, select, textarea { font-size:16px; } }
+  @media (pointer:coarse) {
+    .monremove { width:28px; height:28px; font-size:.75rem; top:-8px; right:-2px; }
+  }
 </style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><span class="ball k1"></span><span class="ball k2"></span></div>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <div id="app"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1"></script>
@@ -542,9 +661,9 @@ window.SEED = {
     admins:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>'
   };
   function renderRail(enter){
-    const items = [["liga","Liga HBP"],["copa","Copa HBP"],["super","Super Copa HBP"],["times","Times"],["contas","Contas"]];
-    if(state.admin) items.push(["admins","Admins"]);
-    return `<nav class="rail ${enter ? "enter" : ""}" aria-label="Setores">${items.map(it => `<a class="railbtn ${state.tab===it[0]?"active":""}" role="button" tabindex="0" title="${it[1]}" aria-label="${it[1]}" data-tip="${it[1]}" onclick="HBP.switchTab('${it[0]}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">${NAV_ICONS[it[0]]}</a>`).join("")}</nav>`;
+    const items = [["liga","Liga HBP","Liga"],["copa","Copa HBP","Copa"],["super","Super Copa HBP","Super"],["times","Times","Times"],["contas","Contas","Contas"]];
+    if(state.admin) items.push(["admins","Admins","Admins"]);
+    return `<nav class="rail ${enter ? "enter" : ""}" aria-label="Setores">${items.map(it => `<a class="railbtn ${state.tab===it[0]?"active":""}" role="button" tabindex="0" title="${it[1]}" aria-label="${it[1]}" data-tip="${it[1]}" ${state.tab===it[0]?'aria-current="page"':''} onclick="HBP.switchTab('${it[0]}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">${NAV_ICONS[it[0]]}<span class="raillabel">${it[2]||it[1]}</span></a>`).join("")}</nav>`;
   }
   function header(){
     const link = (id, label) => `<a class="navlink ${state.tab===id?'active':''}" onclick="HBP.switchTab('${id}')">${label}</a>`;
@@ -555,12 +674,12 @@ window.SEED = {
       <nav class="pill navpill"><img class="logo" src="${LOGO_URI}" alt="Hospício Battle Pokémon"></nav>
       <div class="pill userpill">
         <div class="seasonpick">
-          <button class="seasonbtn" onclick="HBP.toggleSeasons()">${esc(seasonName(state.season))} <span class="chev">${state.seasonOpen ? "▴" : "▾"}</span></button>
+          <button class="seasonbtn" aria-haspopup="true" aria-expanded="${state.seasonOpen ? 'true' : 'false'}" aria-label="Temporada: ${esc(seasonName(state.season))}" onclick="HBP.toggleSeasons()">${esc(seasonName(state.season))} <span class="chev">${state.seasonOpen ? "▴" : "▾"}</span></button>
           ${state.seasonOpen ? `<div class="seasonback" onclick="HBP.toggleSeasons()"></div><div class="seasonmenu">${seasonNums().map(n => `<button class="seasonopt ${n===state.season?"active":""}" onclick="HBP.pickSeason(${n})">${esc(seasonName(n))}${n===D.currentSeason ? " <small>atual</small>" : ""}</button>`).join("")}</div>` : ""}
         </div>
-        ${isAdmin() && state.admin ? `<button class="ghost adminswitch ${state.admin ? 'on' : ''}" onclick="HBP.toggleAdmin()" title="${state.admin ? 'Sair do modo admin' : 'Entrar no modo admin'}">${state.admin ? '🛡️ Sair do admin' : '🛡️ Entrar no admin'}</button>` : ""}
+        ${isAdmin() && state.admin ? `<button class="ghost adminswitch ${state.admin ? 'on' : ''}" onclick="HBP.toggleAdmin()" title="${state.admin ? 'Sair do modo admin' : 'Entrar no modo admin'}">${state.admin ? '🛡️ Sair <span class="adm-long">do </span>admin' : '🛡️ Entrar no admin'}</button>` : ""}
         ${state.admin ? `<button class="ghost" onclick="HBP.openModal('Novo nome da temporada', HBP.seasonNameOf(${state.season}), 'confirmRename', ${state.season})" title="Renomear temporada">✏️</button>` : ""}
-        <button class="avatarbtn" onclick="HBP.switchTab('contas')" title="${esc(me ? me.display_name : '')}"><img src="${avatarFor(me)}" alt=""></button>
+        <button class="avatarbtn" aria-label="Minha conta" onclick="HBP.switchTab('contas')" title="${esc(me ? me.display_name : '')}"><img src="${avatarFor(me)}" alt=""></button>
         <button class="ghost" onclick="HBP.signOut()">Sair</button>
       </div>
     </div></header>`;
@@ -638,7 +757,7 @@ window.SEED = {
         const ek = `${n}-${w.number}`;
         const editing = !!state.admin && state.editWeek === ek;
         html += `<div class="weekrow" style="flex-direction:column;align-items:stretch"><div style="display:flex;gap:10px;align-items:center"><div class="weeknum">${w.number}</div><div class="weekgrid">`;
-        D.players.forEach(p => { html += `<div class="weekcell"><span class="muted">${p}</span> ${w.types[p] ? badge(w.types[p]) : '<span class="muted">—</span>'}</div>`; });
+        D.players.forEach(p => { html += `<div class="weekcell"><span class="muted">${p}</span> ${w.types[p] ? `<span class="tcell">${badge(w.types[p])}<span class="tname">${esc(w.types[p])}</span></span>` : '<span class="muted">—</span>'}</div>`; });
         html += `</div>`;
         if(state.admin && !editing) html += `<button class="ghost" style="margin-left:auto;flex:none" onclick="HBP.editWeek(${n},${w.number})" title="Editar tipos e vencedores desta semana">✏ Editar</button>`;
         html += `</div>`;
@@ -1166,7 +1285,7 @@ window.SEED = {
     if(!D){ app.innerHTML = renderGate(`<h2 class="authtitle">Sem dados ainda</h2><p class="muted" style="text-align:center">O admin precisa entrar primeiro para publicar os dados do torneio.</p>${btns}`); return; }
     if(!season(state.season)) state.season = D.currentSeason;
     const tab = (state.tab === "admins" && !state.admin) ? "liga" : state.tab;
-    const doEnter = enterNext; let body = renderRail(doEnter) + header() + "<main" + (doEnter ? ' class="enter"' : "") + ">" + renderNotice() + hero(); enterNext = false;
+    const doEnter = enterNext; let body = renderRail(doEnter) + header() + '<main id="conteudo" tabindex="-1"' + (doEnter ? ' class="enter"' : "") + ">" + renderNotice() + hero(); enterNext = false;
     if(tab === "liga") body += renderLiga(state.season);
     else if(tab === "copa") body += renderCopa(state.season);
     else if(tab === "times") body += renderTimes(state.season);
