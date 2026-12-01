@@ -634,17 +634,23 @@ window.SEED = {
     return [...s.liga.standings].sort((a,b)=> b.P - a.P);
   }
   function copaInfo(n){
-    const st = sortedStandings(n);
-    if(st.length < 4) return null;
-    const s = season(n);
-    return { champion: st[0].player, bye: st[1].player, qfA: st[2].player, qfB: st[3].player,
+    const st = sortedStandings(n), s = season(n);
+    if(!s) return null;
+    const saved = Array.isArray(s.copa.participants) && s.copa.participants.length === 4 ? s.copa.participants : null;
+    if(!saved && st.length < 4) return null;
+    const players = saved || st.slice(0,4).map(x => x.player);
+    return { champion: players[0], bye: players[1], qfA: players[2], qfB: players[3],
       qfWinner: s.copa.qfWinner, finalWinner: s.copa.finalWinner };
   }
   function superInfo(n){
-    const c = copaInfo(n);
-    if(!c || !c.finalWinner) return null;
-    const s = season(n);
-    return { ligaChampion: c.champion, copaChampion: c.finalWinner, winner: s.superCopa.winner };
+    const c = copaInfo(n), s = season(n);
+    const teams = s && Array.isArray(s.superCopa.participants) && s.superCopa.participants.length === 2 ? s.superCopa.participants : null;
+    if(!teams && (!c || !c.finalWinner)) return null;
+    return { ligaChampion: teams ? teams[0] : c.champion, copaChampion: teams ? teams[1] : c.finalWinner, winner: s.superCopa.winner };
+  }
+  function renderBanned(n, key, title){
+    const s = season(n), list = (s[key] || []).filter(Boolean);
+    return `<div class="card"><h2>Tipos banidos · ${title}</h2><p class="muted">Tipos que não podem ser usados nesta competição.</p>${list.length ? `<div class="row">${list.map(t=>`<span class="type-badge" style="background:var(--inset);color:var(--inset-text)">${esc(t)}</span>`).join(" ")}</div>` : `<p class="pending">Nenhum tipo banido cadastrado.</p>`}${state.admin ? `<div class="adminbox"><label>Editar tipos banidos (separe por vírgula)</label><input id="ban-${key}" value="${esc(list.join(", "))}" placeholder="Ex.: Dragão, Fada"><button class="primary" style="margin-top:8px" onclick="HBP.saveBanned(${n},'${key}')">Salvar tipos banidos</button></div>` : ""}</div>`;
   }
   function badge(name){
     const src = TYPE_IMG[name];
@@ -844,6 +850,7 @@ window.SEED = {
       html += `<button class="primary" onclick="HBP.saveStandings(${n})">Salvar classificação</button></div>`;
     }
     html += `</div>`;
+    html += renderBanned(n, "ligaBannedTypes", "Liga");
     return html;
   }
 
@@ -867,16 +874,13 @@ window.SEED = {
       </div></div>
     </div>`;
     if(state.admin){
-      if(!c.qfWinner){
-        html += `<div class="adminbox"><label>Vencedor das quartas</label><select id="qf-winner"><option value="${c.qfA}">${c.qfA}</option><option value="${c.qfB}">${c.qfB}</option></select>
-        <button class="primary" onclick="HBP.setQfWinner(${n})" style="margin-top:8px">Salvar</button></div>`;
-      } else if(!c.finalWinner){
-        html += `<div class="adminbox"><label>Vencedor da final</label><select id="final-winner"><option value="${c.bye}">${c.bye}</option><option value="${c.qfWinner}">${c.qfWinner}</option></select>
-        <button class="primary" onclick="HBP.setFinalWinner(${n})" style="margin-top:8px">Salvar</button></div>`;
-      }
+      html += `<div class="adminbox"><label>Participantes da Copa (1º/bye, 2º/bye, semifinalistas)</label><div class="weekform">${[c.champion,c.bye,c.qfA,c.qfB].map((p,i)=>`<select id="cup-player-${i}">${D.players.map(x=>`<option value="${esc(x)}" ${x===p?'selected':''}>${esc(x)}</option>`).join("")}</select>`).join("")}</div><button class="primary" onclick="HBP.saveCupPlayers(${n})">Salvar participantes</button></div>`;
+      html += `<div class="adminbox"><label>Vencedor das quartas</label><select id="qf-winner"><option value="" ${!c.qfWinner?'selected':''}>Ainda não definido</option><option value="${c.qfA}" ${c.qfWinner===c.qfA?'selected':''}>${c.qfA}</option><option value="${c.qfB}" ${c.qfWinner===c.qfB?'selected':''}>${c.qfB}</option></select><button class="primary" onclick="HBP.setQfWinner(${n})" style="margin-top:8px">Salvar resultado das quartas</button></div>`;
+      html += `<div class="adminbox"><label>Vencedor da final</label><select id="final-winner"><option value="" ${!c.finalWinner?'selected':''}>Ainda não definido</option><option value="${c.bye}" ${c.finalWinner===c.bye?'selected':''}>${c.bye}</option>${c.qfWinner ? `<option value="${c.qfWinner}" ${c.finalWinner===c.qfWinner?'selected':''}>${c.qfWinner}</option>` : ''}</select><button class="primary" onclick="HBP.setFinalWinner(${n})" style="margin-top:8px">Salvar resultado da final</button></div>`;
     }
     html += `</div>`;
     html += renderStageTeams(n, CUP_W.copa, [c.bye, c.qfA, c.qfB]);
+    html += renderBanned(n, "copaBannedTypes", "Copa HBP");
     return html;
   }
 
@@ -894,15 +898,18 @@ window.SEED = {
       <span class="player ${s.winner===s.ligaChampion?'winner':''}">${s.ligaChampion}</span><span class="vs-sep">vs</span>
       <span class="player ${s.winner===s.copaChampion?'winner':''}">${s.copaChampion}</span>
     </div></div>`;
-    if(state.admin && !s.winner){
-      html += `<div class="adminbox"><label>Vencedor da Super Copa</label><select id="super-winner"><option value="${s.ligaChampion}">${s.ligaChampion}</option><option value="${s.copaChampion}">${s.copaChampion}</option></select>
-      <button class="primary" onclick="HBP.setSuperWinner(${n})" style="margin-top:8px">Salvar</button></div>`;
+    if(state.admin){
+      html += `<div class="adminbox"><label>Participantes da Supercopa</label><div class="weekform">${[s.ligaChampion,s.copaChampion].map((p,i)=>`<select id="super-player-${i}">${D.players.map(x=>`<option value="${esc(x)}" ${x===p?'selected':''}>${esc(x)}</option>`).join("")}</select>`).join("")}</div><button class="primary" onclick="HBP.saveSuperPlayers(${n})">Salvar participantes</button></div>`;
+    }
+    if(state.admin){
+      html += `<div class="adminbox"><label>Vencedor da Super Copa</label><select id="super-winner"><option value="" ${!s.winner?'selected':''}>Ainda não definido</option><option value="${s.ligaChampion}" ${s.winner===s.ligaChampion?'selected':''}>${s.ligaChampion}</option><option value="${s.copaChampion}" ${s.winner===s.copaChampion?'selected':''}>${s.copaChampion}</option></select><button class="primary" onclick="HBP.setSuperWinner(${n})" style="margin-top:8px">Salvar resultado</button></div>`;
     }
     if(state.admin && s.winner && n === D.currentSeason){
       html += `<div class="adminbox"><button class="primary" onclick="HBP.newSeason()">Iniciar próxima temporada</button></div>`;
     }
     html += `</div>`;
     html += renderStageTeams(n, CUP_W.super, [s.ligaChampion, s.copaChampion]);
+    html += renderBanned(n, "superBannedTypes", "Supercopa");
     return html;
   }
 
@@ -1657,9 +1664,37 @@ window.SEED = {
       }));
       persist();
     },
-    setQfWinner(n){ season(n).copa.qfWinner = document.getElementById("qf-winner").value; persist(); },
-    setFinalWinner(n){ season(n).copa.finalWinner = document.getElementById("final-winner").value; persist(); },
+    setQfWinner(n){
+      const c=season(n).copa, winner=document.getElementById("qf-winner").value;
+      c.qfWinner=winner || null;
+      if(c.finalWinner && c.finalWinner!==winner && c.finalWinner!==c.participants?.[1]) c.finalWinner=null;
+      persist();
+    },
+    setFinalWinner(n){ season(n).copa.finalWinner = document.getElementById("final-winner").value || null; persist(); },
     setSuperWinner(n){ season(n).superCopa.winner = document.getElementById("super-winner").value; persist(); },
+    saveCupPlayers(n){
+      if(!isAdmin()) return;
+      const vals=[0,1,2,3].map(i=>document.getElementById(`cup-player-${i}`).value);
+      if(new Set(vals).size !== 4){ HBP.notify("Escolha quatro participantes diferentes para a Copa."); return; }
+      const c=season(n).copa; c.participants=vals;
+      if(!vals.includes(c.qfWinner)) c.qfWinner=null;
+      if(c.finalWinner && ![vals[1],c.qfWinner].includes(c.finalWinner)) c.finalWinner=null;
+      persist();
+    },
+    saveSuperPlayers(n){
+      if(!isAdmin()) return;
+      const vals=[0,1].map(i=>document.getElementById(`super-player-${i}`).value);
+      if(vals[0]===vals[1]){ HBP.notify("Escolha dois participantes diferentes."); return; }
+      const sp=season(n).superCopa; sp.participants=vals;
+      if(sp.winner && !vals.includes(sp.winner)) sp.winner=null;
+      persist();
+    },
+    saveBanned(n,key){
+      if(!isAdmin()) return;
+      const input=document.getElementById(`ban-${key}`);
+      season(n)[key]=[...new Set((input.value||"").split(",").map(x=>x.trim()).filter(Boolean))];
+      persist();
+    },
     newSeason(){
       const next = D.currentSeason + 1;
       if(!D.seasons[String(next)]){
