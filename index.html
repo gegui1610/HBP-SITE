@@ -561,8 +561,6 @@ window.SEED = {
         ${isAdmin() && state.admin ? `<button class="ghost adminswitch ${state.admin ? 'on' : ''}" onclick="HBP.toggleAdmin()" title="${state.admin ? 'Sair do modo admin' : 'Entrar no modo admin'}">${state.admin ? '🛡️ Sair do admin' : '🛡️ Entrar no admin'}</button>` : ""}
         ${state.admin ? `<button class="ghost" onclick="HBP.openModal('Novo nome da temporada', HBP.seasonNameOf(${state.season}), 'confirmRename', ${state.season})" title="Renomear temporada">✏️</button>` : ""}
         <button class="avatarbtn" onclick="HBP.switchTab('contas')" title="${esc(me ? me.display_name : '')}"><img src="${avatarFor(me)}" alt=""></button>
-        <button class="ghost" onclick="HBP.reload()" title="Atualizar dados">↻</button>
-        <button class="ghost" onclick="HBP.toggleSound()" title="${SFX.isOn() ? 'Desligar sons' : 'Ligar sons'}">${SFX.isOn() ? '🔊' : '🔇'}</button>
         <button class="ghost" onclick="HBP.signOut()">Sair</button>
       </div>
     </div></header>`;
